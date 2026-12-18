@@ -1,0 +1,15 @@
+[Unit]
+Description=Ledger expense manager
+After=network-online.target
+[Service]
+User=ledger
+WorkingDirectory=/opt/ledger
+EnvironmentFile=/etc/ledger.env
+Environment=SPRING_PROFILES_ACTIVE=prod
+ExecStart=/usr/bin/java -jar /opt/ledger/ledger.jar
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+[Install]
+WantedBy=multi-user.target

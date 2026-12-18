@@ -1,0 +1,12 @@
+**/.env
+**/.env.*
+!**/.env.example
+**/data/
+**/target/
+**/node_modules/
+**/dist/
+*.log
+*.jar
+.idea/
+.vscode/
+backend/src/main/resources/static/

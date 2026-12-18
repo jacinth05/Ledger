@@ -1,0 +1,568 @@
+{
+  "info": {
+    "name": "Ledger | Local walkthrough",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080/api"
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "csrf",
+      "value": ""
+    },
+    {
+      "key": "cid",
+      "value": ""
+    },
+    {
+      "key": "tid",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Get CSRF cookie",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/auth/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\",function(){pm.expect(pm.response.code).to.be.oneOf([200]);});",
+              "pm.collectionVariables.set(\"csrf\",pm.response.json().token); pm.collectionVariables.set(\"email\",\"demo\"+Date.now()+\"@example.org\"); pm.collectionVariables.set(\"password\",pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/register",
+        "header": [
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"name\": \"Demo\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\",function(){pm.expect(pm.response.code).to.be.oneOf([201]);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\",function(){pm.expect(pm.response.code).to.be.oneOf([200]);});",
+              "pm.collectionVariables.set(\"accessToken\",pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/auth/me",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\",function(){pm.expect(pm.response.code).to.be.oneOf([200]);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List categories",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/categories",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\",function(){pm.expect(pm.response.code).to.be.oneOf([200]);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Add category",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/categories",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Caf\\u00e9\",\n  \"type\": \"EXPENSE\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\",function(){pm.expect(pm.response.code).to.be.oneOf([201]);});",
+              "pm.collectionVariables.set(\"cid\",pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rename category",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/categories/{{cid}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Lunch\",\n  \"type\": \"EXPENSE\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\",function(){pm.expect(pm.response.code).to.be.oneOf([200]);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Record expense",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/transactions",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"categoryId\": \"{{cid}}\",\n  \"amount\": \"185.50\",\n  \"type\": \"EXPENSE\",\n  \"transactionDate\": \"2026-12-12\",\n  \"description\": \"Lunch\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\",function(){pm.expect(pm.response.code).to.be.oneOf([201]);});",
+              "pm.collectionVariables.set(\"tid\",pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Filter expenses",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/transactions?from=2026-12-01&to=2026-12-31&type=EXPENSE&categoryId={{cid}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\",function(){pm.expect(pm.response.code).to.be.oneOf([200]);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read transaction",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/transactions/{{tid}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\",function(){pm.expect(pm.response.code).to.be.oneOf([200]);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Edit transaction",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/transactions/{{tid}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"categoryId\": \"{{cid}}\",\n  \"amount\": \"190.00\",\n  \"type\": \"EXPENSE\",\n  \"transactionDate\": \"2026-12-12\",\n  \"description\": \"Lunch\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\",function(){pm.expect(pm.response.code).to.be.oneOf([200]);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Set limit",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/budgets/2026/12",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amountLimit\": \"5000.00\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\",function(){pm.expect(pm.response.code).to.be.oneOf([200, 201]);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read limit",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/budgets?year=2026&month=12",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\",function(){pm.expect(pm.response.code).to.be.oneOf([200]);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Summary",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/summary?year=2026&month=12",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\",function(){pm.expect(pm.response.code).to.be.oneOf([200]);});",
+              "pm.test(\"Remaining limit\",()=>pm.expect(pm.response.json().remaining).to.eql(\"4810.00\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rotate token",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/refresh",
+        "header": [
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\",function(){pm.expect(pm.response.code).to.be.oneOf([200]);});",
+              "pm.collectionVariables.set(\"accessToken\",pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete transaction",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/transactions/{{tid}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\",function(){pm.expect(pm.response.code).to.be.oneOf([204]);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete category",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/categories/{{cid}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\",function(){pm.expect(pm.response.code).to.be.oneOf([204]);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete limit",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/budgets/2026/12",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\",function(){pm.expect(pm.response.code).to.be.oneOf([204]);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sign out",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/logout",
+        "header": [
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\",function(){pm.expect(pm.response.code).to.be.oneOf([204]);});",
+              "pm.collectionVariables.unset(\"accessToken\");pm.collectionVariables.unset(\"password\");"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

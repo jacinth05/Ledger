@@ -1,0 +1,15 @@
+{
+  "properties": [
+    {
+      "name": "app.secret",
+      "type": "java.lang.String",
+      "description": "Base64 encoded JWT signing secret."
+    },
+    {
+      "name": "app.secure",
+      "type": "java.lang.Boolean",
+      "description": "Enables secure authentication cookies.",
+      "defaultValue": false
+    }
+  ]
+}
