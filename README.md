@@ -1,5 +1,9 @@
 # Ledger · Smart Expense Management System
 
+## Live Demo
+
+[Open Ledger](https://ledger-pfxk.onrender.com/)
+
 ## Start on Windows
 
 1. Extract the entire ZIP into a writable folder, such as Documents. Open the Ledger folder in VS Code.
